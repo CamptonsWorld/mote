@@ -31,6 +31,7 @@ $exe = "$env:LOCALAPPDATA\Programs\Mote\Mote.exe"; $lnk = "$env:APPDATA\Microsof
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mote'
 function RunValue { (Get-ItemProperty $run -ErrorAction SilentlyContinue).Mote }
 
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' AppsUseLightTheme 0 -ErrorAction SilentlyContinue
 $p = Start-Process $Setup '--install --quiet' -PassThru; Check 'installer finishes' ($p.WaitForExit(30000) -and $p.ExitCode -eq 0) "code $($p.ExitCode)"
 Start-Sleep 3
 Check 'program is in the user folder' (Test-Path $exe)
@@ -50,7 +51,7 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 `$m = New-Object Windows.Forms.Timer; `$m.Interval = 200; `$m.Add_Tick({ [IO.File]::WriteAllText('$log', `$t.Text) }); `$m.Start()
 [Windows.Forms.Application]::Run(`$f)
 "@
-$host1 = Start-Process powershell -ArgumentList '-NoProfile', '-STA', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($box))) -WindowStyle Hidden -PassThru
+$host1 = Start-Process powershell -ArgumentList '-NoProfile', '-STA', '-EncodedCommand', ([Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($box))) -NoNewWindow -PassThru
 for ($i = 0; $i -lt 60 -and -not (Test-Path $log); $i++) { Start-Sleep -Milliseconds 500 }
 Start-Sleep 2
 [U]::SetCursorPos(400, 300) | Out-Null; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 400
