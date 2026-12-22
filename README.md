@@ -6,6 +6,10 @@ Press `Alt + E`, type a word, press `Enter`. The emoji lands in the app you were
 
 **[Try it in your browser](https://camptonsworld.github.io/mote/)** · **[Download for Windows](https://github.com/CamptonsWorld/mote/releases/latest/download/MoteSetup.exe)**
 
+![Mote open under the text cursor in a text box](docs/screenshot.png)
+
+On Windows 11 with transparency on, the panel is frosted glass. This picture comes from the automated test machine, which draws it solid.
+
 ## Install
 
 Download `MoteSetup.exe`, open it and press **Install**. It needs no admin rights, and the same file updates an older copy.
