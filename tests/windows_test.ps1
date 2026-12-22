@@ -25,7 +25,7 @@ function Tap($k) { Down $k; Start-Sleep -Milliseconds 30; Up $k; Start-Sleep -Mi
 function Word($w) { foreach ($c in $w.ToUpper().ToCharArray()) { Tap ([byte][char]$c) } }
 function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$Out\$n.png"); $g.Dispose(); $i.Dispose() }
 function Front { $s = New-Object Text.StringBuilder 64; [U]::GetClassName([U]::GetForegroundWindow(), $s, 64) | Out-Null; $s.ToString() }
-function Popup { $h = [U]::FindWindow('MoteEmojiPicker', $null); $h -ne [IntPtr]::Zero -and [U]::IsWindowVisible($h) }
+function Popup { $h = [U]::FindWindow('MoteEmojiPicker', [NullString]::Value); $h -ne [IntPtr]::Zero -and [U]::IsWindowVisible($h) }
 
 $exe = "$env:LOCALAPPDATA\Programs\Mote\Mote.exe"; $lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Mote.lnk"
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Mote'
@@ -44,7 +44,7 @@ Check 'stays hidden after a quiet install' (-not (Popup))
 $log = Join-Path $env:TEMP 'mote-test.txt'; Remove-Item $log -ErrorAction SilentlyContinue
 $box = @"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-`$f = New-Object Windows.Forms.Form; `$f.Text = 'Mote test'; `$f.StartPosition = 'Manual'; `$f.Location = '80,60'; `$f.Size = '760,620'; `$f.BackColor = 'White'
+`$f = New-Object Windows.Forms.Form; `$f.Text = 'Mote test'; `$f.StartPosition = 'Manual'; `$f.Location = '80,60'; `$f.Size = '760,620'; `$f.BackColor = 'White'; `$f.TopMost = `$true
 `$t = New-Object Windows.Forms.TextBox; `$t.Multiline = `$true; `$t.Dock = 'Fill'; `$t.Font = New-Object Drawing.Font 'Segoe UI', 20; `$t.Text = 'Ship it Friday '; `$f.Controls.Add(`$t)
 `$f.Add_Shown({ `$f.Activate(); `$t.Focus(); `$t.SelectionStart = `$t.TextLength })
 `$m = New-Object Windows.Forms.Timer; `$m.Interval = 200; `$m.Add_Tick({ [IO.File]::WriteAllText('$log', `$t.Text) }); `$m.Start()
@@ -55,6 +55,7 @@ for ($i = 0; $i -lt 60 -and -not (Test-Path $log); $i++) { Start-Sleep -Millisec
 Start-Sleep 2
 [U]::SetCursorPos(400, 300) | Out-Null; [U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 400
 Tap 0x23
+Check 'text box has focus' ((Front) -like 'WindowsForms*') (Front)
 function Text { Start-Sleep -Milliseconds 900; [IO.File]::ReadAllText($log) }
 
 Down 0x12; Tap 0x45; Up 0x12; Start-Sleep 2
