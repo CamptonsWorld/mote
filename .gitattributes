@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.ico binary
+*.png binary
+src/emoji_data.h linguist-generated=true
+docs/emoji.json linguist-generated=true

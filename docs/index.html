@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A small frosted emoji picker for Windows that opens at your cursor. Free and open source.">
+<link rel="icon" href="mote.png">
+<title>Mote emoji picker</title>
+<meta name="claude:search" content="Product page for Mote, a small frosted emoji picker for Windows that opens at your cursor. Visitors can try a working copy of the picker in the page: search, click to insert into a message, collect several, set favorites and give an emoji their own word. It also covers installing, common questions and the source code. Bright yellow with a dark matte panel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffd21f;--ink:#1b1c20;--red:#ff4f3e;--blue:#2b59ff;--paper:#fffdf5;--em:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sun);color:var(--ink);font:17px/1.55 Figtree,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,"Segoe UI",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,68px)}h2{font-size:clamp(32px,4vw,48px)}h3{font-size:22px;line-height:1.2}
+p{margin:0}a{color:inherit}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:auto}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;font-weight:600}nav b{font:800 26px Gabarito,sans-serif;margin-right:auto;display:flex;gap:10px;align-items:center}
+nav a{padding-block:10px;text-decoration:none}nav a:hover{text-decoration:underline}
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:0;position:relative;overflow:hidden}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,64px);align-items:center}
+.say{padding-block:32px 56px;display:grid;gap:22px;justify-items:start}.say p{font-size:19px;max-width:34ch}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:14px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;border:2px solid var(--ink);cursor:pointer;font-family:inherit;font-size:17px}
+.btn.two{background:none;color:var(--ink)}.btn:hover{background:#000;color:#fff}.small{font-size:15px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{position:relative;height:680px;align-self:end}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.note{position:absolute;left:2%;right:4%;top:44px;bottom:-20px;background:var(--paper);border-radius:18px 18px 0 0;box-shadow:0 0 0 2px var(--ink);display:flex;flex-direction:column}
+.note label{padding:14px 20px;border-bottom:2px solid var(--ink);font-weight:600;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.note textarea{flex:1;border:0;background:none;resize:none;padding:18px 20px;font:22px/1.5 Figtree,"Segoe UI",sans-serif;color:var(--ink);outline:0;width:100%}
+.pop{position:absolute;width:356px;height:440px;left:150px;top:176px;border-radius:12px;background:rgba(27,28,32,.66);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);color:#f3f3f4;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 18px 40px rgba(20,16,0,.38);font:14px "Segoe UI",Figtree,sans-serif}
+.pop[hidden]{display:none!important}
+.find{margin:12px 12px 8px;position:relative}.find input{width:100%;height:40px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.09);color:#fff;font:16px "Segoe UI",Figtree,sans-serif;padding:0 12px;outline:0}.find input::placeholder{color:rgba(255,255,255,.72)}.find input:focus{border-color:rgba(255,255,255,.42)}
+.tabs{display:flex;padding:0 12px 6px}.tabs button{flex:1;height:34px;border-radius:8px;font:15px var(--em);filter:grayscale(1);opacity:.72}.tabs button[aria-pressed=true]{background:rgba(255,255,255,.15);opacity:1}
+.pop button{border:0;background:none;color:inherit;cursor:pointer;padding:0}
+.grid{flex:1;overflow-y:auto;padding:0 4px 4px 12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent;overscroll-behavior:contain}
+.grid section{content-visibility:auto}.grid h4{font:12px "Segoe UI",Figtree,sans-serif;margin:0;padding:6px 8px;color:rgba(255,255,255,.74)}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}.cells button{height:42px;font:25px/42px var(--em);border-radius:9px;overflow:hidden;white-space:nowrap}
+.cells button.on{background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.foot{height:46px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;font-size:13px}.foot span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Segoe UI",Figtree,sans-serif}.foot button{width:36px;height:36px;border-radius:8px;font:17px var(--em)}.pop button:hover{background:rgba(255,255,255,.1)}
+.mini{position:absolute;z-index:3;background:#2b2c31;color:#fff;border-radius:10px;padding:5px;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.4)}.mini button{display:block;width:100%;text-align:left;padding:0 14px;height:40px;border-radius:7px;white-space:nowrap}
+.again{position:absolute;left:24px;bottom:44px}
+.dark{background:var(--ink);color:#fff}.dark :focus-visible{outline-color:var(--sun)}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,4vw,56px) clamp(24px,6vw,96px);margin-top:48px}
+.moves>div{display:grid;gap:14px;align-content:start}.moves p{color:#d8d8dc;max-width:46ch}
+.keys{display:flex;align-items:center;gap:10px;height:72px;font:600 18px Figtree,sans-serif}
+kbd{display:inline-grid;place-items:center;height:60px;min-width:60px;padding:0 16px;border-radius:13px;background:var(--sun);color:var(--ink);font:800 22px Gabarito,sans-serif;box-shadow:0 7px 0 #c49b00}
+.red{background:var(--red)}.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px)}
+.nums strong{display:block;font:800 clamp(52px,9vw,116px)/1 Gabarito,sans-serif}.nums p{font-size:18px;font-weight:600;max-width:24ch;margin-top:8px}
+.white{background:var(--paper)}.two-up{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
+ol{margin:26px 0 30px;padding:0;list-style:none;display:grid;gap:16px;counter-reset:n}ol li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}ol li::before{counter-increment:n;content:counter(n);width:44px;height:44px;border-radius:12px;background:var(--sun);display:grid;place-items:center;font:800 22px Gabarito,sans-serif}ol li span{padding-top:8px}
+.cmd{background:var(--ink);color:#fff;border-radius:14px;padding:18px;margin-top:14px;display:grid;gap:14px;justify-items:start}pre{margin:0;overflow-x:auto;max-width:100%;font:15px/1.5 "Cascadia Code",Consolas,monospace}.cmd .btn{background:var(--sun);color:var(--ink);border-color:var(--sun);min-height:44px;font-size:15px}
+details{border-top:2px solid var(--ink);padding-block:4px}details:last-child{border-bottom:2px solid var(--ink)}summary{font:600 18px/1.35 Figtree,sans-serif;padding-block:14px;cursor:pointer}details p{padding:0 0 18px;max-width:62ch}
+footer{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}footer b{font:800 26px Gabarito,sans-serif;margin-right:auto}
+@media(max-width:960px){.split,.two-up{grid-template-columns:minmax(0,1fr)}.say{padding-block:20px 0}.stage{height:640px}}
+@media(max-width:640px){nav a.x{display:none}.moves{grid-template-columns:minmax(0,1fr)}.pop{width:auto;left:0!important;right:0;top:160px!important}.note{left:0;right:0}.nums{grid-template-columns:minmax(0,1fr)}.nums strong{font-size:76px}.cells button{font-size:23px}.keys{gap:7px}kbd{min-width:50px;height:52px;padding:0 12px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+<nav><b><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1b1c20"/><rect x="10" y="9" width="3.6" height="6.4" rx="1.8" fill="#fff"/><rect x="20.4" y="9" width="3.6" height="6.4" rx="1.8" fill="#fff"/><path d="M9.6 19.5a7.6 7.6 0 0 0 14.8 0" fill="none" stroke="#fff" stroke-width="2.8"/></svg>Mote</b><a class="x" href="#moves">How it works</a><a class="x" href="#install">Install</a><a class="x" href="#questions">Questions</a><a href="https://github.com/CamptonsWorld/mote">GitHub</a></nav>
+<div class="split">
+<div class="say"><h1>Every emoji, right where you’re typing</h1><p>Mote is a small frosted panel for Windows. Press Alt + E, type a word, press Enter. The emoji lands in whatever app you’re in.</p>
+<div class="go"><a class="btn" href="https://github.com/CamptonsWorld/mote/releases/latest/download/MoteSetup.exe">Download for Windows</a><a class="btn two" href="#install">How to install</a></div>
+<p class="small">Free and open source. No account, no admin rights.</p></div>
+<div class="stage" id="stage">
+<svg viewBox="0 0 700 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="640" cy="560" r="230" fill="#ff4f3e"/><circle cx="90" cy="610" r="170" fill="#2b59ff"/></svg>
+<div class="note"><label for="msg">Try it in this message<span class="small" id="hint">Pick an emoji</span></label><textarea id="msg" spellcheck="false">Launch is Friday. Cake at four, and nobody touches the build after lunch </textarea></div>
+<svg viewBox="0 0 700 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="pointer-events:none"><circle cx="590" cy="590" r="150" fill="#ff4f3e"/><circle cx="165" cy="560" r="112" fill="#2b59ff"/><circle cx="420" cy="330" r="86" fill="#ffd21f"/></svg>
+<button class="btn again" id="again" type="button" hidden>Open Mote again</button>
+<div class="pop" id="pop" role="dialog" aria-label="Mote emoji picker demo"><div class="find"><input id="q" placeholder="Search emoji" autocomplete="off" aria-label="Search emoji"></div><div class="tabs" id="tabs"></div><div class="grid" id="grid"><h4>Loading emoji…</h4></div><div class="foot"><span id="name" aria-live="polite"></span><button id="tone" type="button" aria-label="Change skin tone">✋</button></div></div>
+</div></div></div></header>
+
+<section class="band dark" id="moves"><div class="in"><h2>Four moves cover all of it</h2><div class="moves">
+<div><div class="keys"><kbd>Alt</kbd>+<kbd>E</kbd></div><h3>Open it at your text cursor</h3><p>Start typing straight away. Arrow keys move, Enter inserts, Esc closes. You can change the shortcut.</p></div>
+<div><div class="keys"><kbd>Ctrl</kbd>+<svg width="46" height="64" viewBox="0 0 46 64" role="img" aria-label="right mouse button"><rect x="2" y="2" width="42" height="60" rx="21" fill="#fff"/><path d="M23 2a21 21 0 0 1 21 21v3H23z" fill="#ffd21f"/><path d="M23 2v24M2 26h42" stroke="#1b1c20" stroke-width="3"/></svg></div><h3>Open it at your mouse</h3><p>Ctrl + right-click works in nearly every app. Mote ignores it in full-screen games, and you can turn it off.</p></div>
+<div><div class="keys"><kbd>Shift</kbd>+ click <span style="font:30px var(--em)">🎉🥳🎂</span></div><h3>Collect several, insert once</h3><p>Shift + click adds emoji to a little queue at the bottom. Enter drops them all in together.</p></div>
+<div><div class="keys"><kbd>ship</kbd>→ <span style="font:44px var(--em)">🚀</span></div><h3>Give an emoji your own word</h3><p>Right-click an emoji and choose a word for it. A word can also stand for a whole phrase if you edit the shortcuts file.</p></div>
+</div></div></section>
+
+<section class="band red"><div class="in nums"><div><strong>1</strong><p>file to download. It installs, updates and uninstalls itself.</p></div><div><strong>1,923</strong><p>emoji, searchable by name, tag, shortcode or your own word.</p></div><div><strong>0</strong><p>lines of networking code. What you type stays on your PC.</p></div></div></section>
+
+<section class="band white" id="install"><div class="in two-up"><div><h2>Install it in a minute</h2><ol><li><span><a href="https://github.com/CamptonsWorld/mote/releases/latest/download/MoteSetup.exe">Download MoteSetup.exe</a> and open it.</span></li><li><span>Mote isn’t code-signed yet, so Windows may say it “protected your PC”. If you’re happy to run it, choose More info, then Run anyway.</span></li><li><span>Press Install, then Alt + E in any text box.</span></li></ol></div>
+<div><h3>Prefer PowerShell?</h3><p style="margin-top:10px">This downloads the latest release, checks it against its published checksum, then installs it.</p><div class="cmd"><pre id="ps">irm https://raw.githubusercontent.com/CamptonsWorld/mote/main/install.ps1 | iex</pre><button class="btn" id="copy" type="button">Copy command</button></div></div></div></section>
+
+<section class="band" id="questions"><div class="in two-up"><h2>Good to know before you install</h2><div>
+<details open><summary>Doesn’t Windows already have an emoji panel?</summary><p>Yes, Win + period. Mote is for people who want favorites, their own words for emoji, several at once, and a panel that opens with the mouse too. The two work side by side.</p></details>
+<details><summary>Which versions of Windows does it need?</summary><p>It’s made for 64-bit Windows 11. It should also run on Windows 10, where the panel is solid instead of frosted.</p></details>
+<details><summary>Where doesn’t it work?</summary><p>Windows stops normal apps typing into apps that run as administrator. There, Mote copies the emoji so you can paste it. Some games block typed input as well.</p></details>
+<details><summary>Why do flags show as letters?</summary><p>Windows doesn’t draw country flags. Mote still inserts the real flag, and people on phones and Macs see it normally.</p></details>
+<details><summary>How do I remove it?</summary><p>Windows Settings, Apps, Installed apps, Mote, Uninstall. You choose whether to keep your favorites and words.</p></details>
+</div></div></section>
+
+<footer class="band dark" style="padding-block:36px"><b>Mote</b><a href="https://github.com/CamptonsWorld/mote">Source code</a><a href="https://github.com/CamptonsWorld/mote/issues">Report a problem</a><span>MIT license</span></footer>
+<script>
+{
+const $=i=>document.getElementById(i),pop=$('pop'),q=$('q'),grid=$('grid'),msg=$('msg'),stage=$('stage');
+const G=[['r','🕒','Recent'],[0,'😀','Smileys'],[1,'👋','People'],[3,'🐻','Animals and nature'],[4,'🍔','Food and drink'],[5,'✈️','Travel and places'],[6,'⚽','Activities'],[7,'💡','Objects'],[8,'❤️','Symbols'],[9,'🏁','Flags']];
+const MEAN={lol:'😂',haha:'😂',laugh:'😂',sad:'😢',happy:'😊',smile:'😊',love:'❤️',check:'✅',done:'✅',yes:'👍',no:'👎',thanks:'🙏',please:'🙏',hi:'👋',bye:'👋',angry:'😡',party:'🎉',congrats:'🎉',idea:'💡',ok:'👌',star:'⭐',money:'💰',clap:'👏'};
+const TONES=['Default','Light','Medium-light','Medium','Medium-dark','Dark'];
+let E=[],by={},tone=0,sel=0,cells=[],queue=[],at=msg.value.length,favs=[],recent=['🎉','🚀','🎂','🙏','🔥','✅','👀','😂'],words={ship:'🚀'},naming=null;
+const show=e=>tone&&e[6]?e[6][tone-1]:e[0];
+const ws=(h,t)=>{for(let p=h.indexOf(t);p>=0;p=h.indexOf(t,p+1))if(!p||!/[a-z0-9]/.test(h[p-1]))return true;return false};
+const score=(e,t)=>ws(e[2],t)?500:('|'+e[4]).includes('|'+t)?460:('|'+e[3]+'|').includes('|'+t+'|')?420:ws(e[4],t)?380:ws(e[3],t)?320:t.length>2&&e[2].includes(t)?120:0;
+function search(s){const w=s.toLowerCase().trim().replace(/^:+|:+$/g,''),T=w.split(/\s+/),c=w.replace(/ /g,'_');
+ return E.map((e,i)=>{let n=0;for(const t of T){const k=score(e,t);if(!k){n=0;break}n+=k/T.length}
+  if(n){if(e[2]===w||('|'+e[4]+'|').includes('|'+c+'|'))n+=400;else if(e[2].startsWith(w))n+=160;n-=Math.min(60,e[2].length)}
+  if(MEAN[w]===e[0])n+=2500;for(const k in words)if(words[k]===e[0]&&k.startsWith(w))n+=k===w?5000:900;return[n,i]}).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,160).map(x=>E[x[1]])}
+function draw(){
+ const s=naming?'':q.value.trim(),S=s?[['','',search(s)]]:[['r','Favorites',favs.map(x=>by[x])],['r','Recent',recent.filter(x=>!favs.includes(x)).map(x=>by[x])],...G.slice(1).map(g=>[g[0],g[2],E.filter(e=>e[5]===g[0])])].filter(x=>x[2].length);
+ cells=[];grid.textContent='';
+ for(const [id,title,list] of S){const sec=document.createElement('section');sec.dataset.g=id;sec.style.containIntrinsicSize='auto '+(Math.ceil(list.length/8)*42+28)+'px';
+  if(title){const h=document.createElement('h4');h.textContent=title;sec.append(h)}
+  const d=document.createElement('div');d.className='cells';
+  for(const e of list){const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.textContent=show(e);b.setAttribute('aria-label',e[1]);b.dataset.i=cells.length;cells.push([e,b]);d.append(b)}
+  sec.append(d);grid.append(sec)}
+ if(!cells.length){const h=document.createElement('h4');h.textContent='No emoji match that word';grid.append(h)}
+ grid.scrollTop=0;sel=0;mark();tabs()}
+function mark(scroll){grid.querySelector('.on')?.classList.remove('on');const c=cells[sel];if(c){c[1].classList.add('on');if(scroll){const a=c[1].getBoundingClientRect(),b=grid.getBoundingClientRect();if(a.top<b.top)grid.scrollTop-=b.top-a.top+28;if(a.bottom>b.bottom)grid.scrollTop+=a.bottom-b.bottom+4}}
+ $('name').textContent=queue.length?queue.join('')+'  Enter to insert':c?show(c[0])+'  '+c[0][1]:''}
+function tabs(){let g=null;if(!q.value.trim()||naming)for(const s of grid.querySelectorAll('section'))if(g===null||s.offsetTop-grid.offsetTop<=grid.scrollTop+8)g=s.dataset.g;
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.g===g)}
+$('tabs').innerHTML=G.map(g=>`<button type="button" data-g="${g[0]}" aria-label="${g[2]}" aria-pressed="false">${g[1]}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;naming=null;q.value='';q.placeholder='Search emoji';draw();const s=grid.querySelector(`section[data-g="${b.dataset.g}"]`);if(s){grid.scrollTop=s.offsetTop-grid.offsetTop;sel=+(s.querySelector('button')?.dataset.i||0);mark()}tabs()};
+function put(list){if(!list.length)return;const t=list.join('');msg.value=msg.value.slice(0,at)+t+msg.value.slice(at);at+=t.length;
+ for(const x of list){const e=E.find(e=>e[0]===x||e[6]&&e[6].includes(x));if(e)recent=[e[0],...recent.filter(y=>y!==e[0])].slice(0,16)}
+ close();msg.focus({preventScroll:true});msg.setSelectionRange(at,at);$('hint').textContent='Alt + E opens it again'}
+function pick(i,add){const c=cells[i];if(!c)return;queue.push(show(c[0]));if(add)mark();else{const l=queue;queue=[];put(l)}}
+function close(){pop.hidden=true;$('again').hidden=false;$('mini')?.remove();naming=null;queue=[]}
+function open(x,y){q.value='';q.placeholder='Search emoji';naming=null;queue=[];pop.hidden=false;$('again').hidden=true;
+ if(x!=null){pop.style.left=Math.max(8,Math.min(x,stage.clientWidth-pop.offsetWidth-8))+'px';pop.style.top=Math.max(8,Math.min(y,stage.clientHeight-452))+'px'}
+ draw();q.focus({preventScroll:true})}
+function caret(){const m=document.createElement('div'),c=getComputedStyle(msg);for(const p of['font','padding','lineHeight','width','letterSpacing'])m.style[p]=c[p];m.style.cssText+=';position:absolute;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box';m.textContent=msg.value.slice(0,at);const s=document.createElement('span');s.textContent='.';m.append(s);msg.parentNode.append(m);
+ const r=[msg.parentNode.offsetLeft+msg.offsetLeft+s.offsetLeft,msg.parentNode.offsetTop+msg.offsetTop+s.offsetTop-msg.scrollTop+42];m.remove();return r}
+for(const v of['keyup','click','input','select'])msg.addEventListener(v,()=>at=msg.selectionStart);
+msg.oncontextmenu=e=>{if(!e.ctrlKey)return;e.preventDefault();const r=stage.getBoundingClientRect();open(e.clientX-r.left+8,e.clientY-r.top+8)};
+addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&e.code==='KeyE'){e.preventDefault();pop.hidden?open(...caret()):close()}});
+$('again').onclick=()=>open(...caret());
+q.oninput=()=>{if(!naming)draw()};
+q.onkeydown=e=>{const k=e.key;let n=sel;
+ if(k==='Escape'){if(q.value||naming){naming=null;q.value='';q.placeholder='Search emoji';draw()}else{close();msg.focus({preventScroll:true})}e.preventDefault();return}
+ if(k==='Enter'){e.preventDefault();if(naming){const w=q.value.trim().toLowerCase();if(w){words[w]=naming;naming=null;q.placeholder='Search emoji';draw()}return}
+  if(!e.shiftKey&&queue.length&&!q.value.trim()){const l=queue;queue=[];put(l);return}pick(sel,e.shiftKey);return}
+ if(k==='Backspace'&&!q.value&&queue.length){queue.pop();mark();return}
+ if(k==='ArrowRight')n++;else if(k==='ArrowLeft')n--;else if(k==='ArrowDown'||k==='ArrowUp'){const d=k==='ArrowDown'?1:-1,a=cells[sel]?.[1];if(!a)return;let y=null,best=sel;for(let i=sel+d;cells[i];i+=d){const b=cells[i][1];if(b.offsetTop===a.offsetTop)continue;if(y===null){y=b.offsetTop;best=i}if(b.offsetTop!==y)break;if(Math.abs(b.offsetLeft-a.offsetLeft)<Math.abs(cells[best][1].offsetLeft-a.offsetLeft))best=i}n=best}else return;
+ e.preventDefault();sel=Math.max(0,Math.min(cells.length-1,n));mark(true)};
+grid.onpointermove=e=>{const b=e.target.closest('.cells button');if(b&&+b.dataset.i!==sel){sel=+b.dataset.i;mark()}};
+grid.onclick=e=>{const b=e.target.closest('.cells button');if(b)pick(+b.dataset.i,e.shiftKey)};
+grid.onscroll=tabs;
+grid.oncontextmenu=e=>{const b=e.target.closest('.cells button');if(!b)return;e.preventDefault();$('mini')?.remove();const x=cells[+b.dataset.i][0],m=document.createElement('div');m.className='mini';m.id='mini';
+ const add=(t,f)=>{const n=document.createElement('button');n.type='button';n.textContent=t;n.onclick=()=>{m.remove();f();q.focus({preventScroll:true})};m.append(n)};
+ add(favs.includes(x[0])?'Remove from favorites':'Add to favorites',()=>{favs=favs.includes(x[0])?favs.filter(y=>y!==x[0]):[...favs,x[0]];q.value='';draw()});
+ add('Add shortcut word',()=>{naming=x[0];q.value='';q.placeholder='Shortcut word for '+x[0]+', then Enter';draw()});
+ const r=pop.getBoundingClientRect();pop.append(m);m.style.left=Math.max(4,Math.min(e.clientX-r.left,pop.clientWidth-m.offsetWidth-8))+'px';m.style.top=Math.min(e.clientY-r.top,340)+'px'};
+addEventListener('pointerdown',e=>{if(!e.target.closest('#mini'))$('mini')?.remove()});
+$('tone').onclick=()=>{tone=(tone+1)%6;$('tone').textContent=show(by['✋']);const t=grid.scrollTop;draw();grid.scrollTop=t;$('name').textContent=TONES[tone]+' skin tone'};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('ps').textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren($('ps'));b.textContent='Selected. Press Ctrl + C'}setTimeout(()=>b.textContent='Copy command',2500)};
+fetch('emoji.json').then(r=>r.json()).then(d=>{E=d;for(const e of E)by[e[0]]=e;recent=recent.filter(x=>by[x]);draw()}).catch(()=>{grid.firstChild.textContent='The emoji list didn’t load. Refresh the page to try again.'});
+}
+</script>
+</body>
+</html>

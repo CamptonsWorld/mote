@@ -1,0 +1,6 @@
+*.exe
+*.res
+*.pdb
+package/
+*.tgz
+/tests/search_test
