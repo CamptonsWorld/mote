@@ -5,6 +5,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a release with this tag, such as v1.1.0. Leave empty to only test.'
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -57,7 +62,7 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Screenshots from the latest Windows test"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" screenshots
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
     needs: windows
     runs-on: ubuntu-latest
     permissions:
@@ -65,6 +70,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: mote }
-      - run: gh release create "$GITHUB_REF_NAME" MoteSetup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "Mote ${GITHUB_REF_NAME#v}" --generate-notes
+      - run: gh release create "$TAG" MoteSetup.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Mote ${TAG#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release || github.ref_name }}

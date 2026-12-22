@@ -66,7 +66,7 @@ sh build.sh        # writes MoteSetup.exe
 
 `src/core.h` holds search and layout, `src/main.cpp` the Windows app. `gen.py` rebuilds the emoji data, and `site/build.py` rebuilds the website in `docs/`.
 
-Every push builds Mote and runs `tests/windows_test.ps1` on Windows. The test installs it, inserts emoji with both shortcuts, updates it and uninstalls it. Pushing a tag such as `v1.1.0` publishes a release once that passes.
+Every push builds Mote and runs `tests/windows_test.ps1` on Windows. The test installs it, inserts emoji with both shortcuts, updates it and uninstalls it. To publish a release, update the version in `src/main.cpp` and `src/app.rc`, then run the workflow from the Actions tab with a tag such as `v1.2.0`. It publishes only if the tests pass.
 
 ## License
 
